@@ -251,25 +251,7 @@
     color: var(--text);
   }
 
-  .answer-input {
-    width: 100%;
-    max-width: clamp(140px, 40vw, 200px);
-    padding: clamp(10px, 2.5vw, 14px) clamp(14px, 3vw, 20px);
-    font-size: clamp(1.6rem, 6vw, 2rem);
-    font-family: 'Baloo 2', cursive;
-    font-weight: 700;
-    text-align: center;
-    border: 3px solid #e0e0e0;
-    border-radius: 14px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    -moz-appearance: textfield;
-  }
-  .answer-input::-webkit-inner-spin-button,
-  .answer-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-  .answer-input:focus { border-color: var(--add); box-shadow: 0 0 0 3px rgba(255,112,67,0.15); }
-  .answer-input.correct { border-color: #43a047; box-shadow: 0 0 0 3px rgba(67,160,71,0.2); background: #f1fdf2; }
-  .answer-input.wrong { border-color: #e53935; box-shadow: 0 0 0 3px rgba(229,57,53,0.2); background: #fff5f5; animation: shake 0.3s; }
+  
   @keyframes shake {
     0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}
   }
@@ -406,6 +388,75 @@
     .progress-bar-wrap { margin-bottom: 12px; }
   }
 
+  /* ── ANSWER DISPLAY ── */
+  .answer-display {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(110px, 30vw, 160px);
+    min-height: clamp(56px, 12vw, 72px);
+    padding: 10px 20px;
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.4rem);
+    font-weight: 700;
+    border: 3px solid #e0e0e0;
+    border-radius: 14px;
+    background: #fafafa;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    letter-spacing: 2px;
+  }
+  .answer-placeholder { color: #ccc; }
+  .answer-display.has-value { border-color: #bdbdbd; background: #fff; color: var(--text); }
+  .answer-display.correct { border-color: #43a047; box-shadow: 0 0 0 3px rgba(67,160,71,0.2); background: #f1fdf2; }
+  .answer-display.wrong { border-color: #e53935; box-shadow: 0 0 0 3px rgba(229,57,53,0.2); background: #fff5f5; animation: shake 0.3s; }
+
+  /* ── NUMBER PAD ── */
+  .numpad {
+    margin-bottom: clamp(14px, 3vw, 20px);
+  }
+  .numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(8px, 2vw, 12px);
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .numpad-btn {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.4rem, 5vw, 1.9rem);
+    font-weight: 700;
+    padding: clamp(14px, 4vw, 20px) 0;
+    border: none;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.10), 0 1px 0 #ddd;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .numpad-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+    background: #f0f0f0;
+  }
+  .numpad-clear {
+    background: #fff3ef;
+    color: var(--add);
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+  }
+  .numpad-clear:active { background: #ffe0d6; }
+  .numpad-check {
+    background: linear-gradient(135deg, #26a69a, #4db6ac);
+    color: white;
+    box-shadow: 0 4px 14px rgba(38,166,154,0.35);
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+  }
+  .numpad-check:active { background: #1e8e84; box-shadow: 0 1px 4px rgba(38,166,154,0.2); }
+  .numpad-btn:disabled, .numpad-check:disabled { opacity: 0.45; pointer-events: none; }
+
   /* ── Small phones (< 380px) ── */
   @media (max-width: 380px) {
     .welcome-grid { grid-template-columns: 1fr; gap: 10px; }
@@ -474,11 +525,27 @@
 
     <div class="question-card add" id="question-card">
       <div class="question-text" id="question-text">12 + 34 = ?</div>
-      <input class="answer-input" id="answer-input" type="number" placeholder="?" autocomplete="off" />
+      <div class="answer-display" id="answer-display"><span class="answer-placeholder">?</span></div>
       <div class="feedback-msg" id="feedback-msg"></div>
     </div>
 
-    <button class="btn btn-next" id="submit-btn" onclick="submitAnswer()">Check ✓</button>
+    <!-- Number Pad -->
+    <div class="numpad" id="numpad">
+      <div class="numpad-grid">
+        <button class="numpad-btn" onclick="numpadPress('7')">7</button>
+        <button class="numpad-btn" onclick="numpadPress('8')">8</button>
+        <button class="numpad-btn" onclick="numpadPress('9')">9</button>
+        <button class="numpad-btn" onclick="numpadPress('4')">4</button>
+        <button class="numpad-btn" onclick="numpadPress('5')">5</button>
+        <button class="numpad-btn" onclick="numpadPress('6')">6</button>
+        <button class="numpad-btn" onclick="numpadPress('1')">1</button>
+        <button class="numpad-btn" onclick="numpadPress('2')">2</button>
+        <button class="numpad-btn" onclick="numpadPress('3')">3</button>
+        <button class="numpad-btn numpad-clear" onclick="numpadClear()">⌫</button>
+        <button class="numpad-btn" onclick="numpadPress('0')">0</button>
+        <button class="numpad-btn numpad-check" id="numpad-check-btn" onclick="submitAnswer()">✓</button>
+      </div>
+    </div>
   </div>
 
   <!-- ══ SECTION COMPLETE SCREEN ══ -->
@@ -675,6 +742,7 @@ function initState() {
     timeLeft: TOTAL_TIME,
     timerInterval: null,
     awaitingNext: false,
+    currentInput: '',
   };
 }
 
@@ -753,21 +821,14 @@ function renderSection() {
   card.className = 'question-card ' + sec.cardClass;
   document.getElementById('question-text').textContent = q.text;
 
-  // Input
-  const input = document.getElementById('answer-input');
-  input.value = '';
-  input.className = 'answer-input';
-  input.disabled = false;
-  input.focus();
+  // Answer display reset
+  state.currentInput = '';
+  updateAnswerDisplay();
+  setNumpadEnabled(true);
 
   // Feedback
   document.getElementById('feedback-msg').textContent = '';
   document.getElementById('feedback-msg').className = 'feedback-msg';
-
-  // Button
-  const btn = document.getElementById('submit-btn');
-  btn.textContent = 'Check ✓';
-  btn.onclick = submitAnswer;
 
   // Dots
   updateDots();
@@ -786,15 +847,51 @@ function updateDots() {
 }
 
 // ═══════════════════════════════════════
+//   NUMBER PAD
+// ═══════════════════════════════════════
+
+function updateAnswerDisplay() {
+  const display = document.getElementById('answer-display');
+  if (state.currentInput === '') {
+    display.innerHTML = '<span class="answer-placeholder">?</span>';
+    display.classList.remove('has-value');
+  } else {
+    display.textContent = state.currentInput;
+    display.classList.add('has-value');
+  }
+}
+
+function numpadPress(digit) {
+  if (state.awaitingNext) { advanceQuestion(); return; }
+  if (state.currentInput.length >= 4) return; // max 4 digits (999 + safety)
+  state.currentInput += digit;
+  updateAnswerDisplay();
+}
+
+function numpadClear() {
+  if (state.awaitingNext) return;
+  state.currentInput = state.currentInput.slice(0, -1);
+  updateAnswerDisplay();
+}
+
+function setNumpadEnabled(enabled) {
+  document.querySelectorAll('.numpad-btn').forEach(btn => {
+    btn.disabled = !enabled;
+  });
+  // Keep backspace and check always visible but check changes label
+  const checkBtn = document.getElementById('numpad-check-btn');
+  if (checkBtn) checkBtn.disabled = false;
+}
+
+// ═══════════════════════════════════════
 //   ANSWER HANDLING
 // ═══════════════════════════════════════
 
 function submitAnswer() {
   if (state.awaitingNext) { advanceQuestion(); return; }
 
-  const input = document.getElementById('answer-input');
-  const val = input.value.trim();
-  if (val === '') { input.focus(); return; }
+  const val = state.currentInput.trim();
+  if (val === '') return; // nothing entered yet
 
   const q = state.questions[state.sectionIdx][state.qIdx];
   const userAns = parseInt(val, 10);
@@ -803,8 +900,15 @@ function submitAnswer() {
   state.answered[state.sectionIdx]++;
   if (correct) state.scores[state.sectionIdx]++;
 
-  input.className = 'answer-input ' + (correct ? 'correct' : 'wrong');
-  input.disabled = true;
+  const display = document.getElementById('answer-display');
+  display.className = 'answer-display has-value ' + (correct ? 'correct' : 'wrong');
+
+  // Disable number/clear buttons but keep check as "Next"
+  document.querySelectorAll('.numpad-btn:not(#numpad-check-btn):not(.numpad-clear)').forEach(btn => btn.disabled = true);
+  document.querySelector('.numpad-clear').disabled = true;
+
+  const checkBtn = document.getElementById('numpad-check-btn');
+  checkBtn.textContent = state.qIdx + 1 < Q_PER_SECTION ? '→' : '✓';
 
   const fb = document.getElementById('feedback-msg');
   if (correct) {
@@ -815,17 +919,19 @@ function submitAnswer() {
     fb.className = 'feedback-msg wrong';
   }
 
-  const btn = document.getElementById('submit-btn');
-  btn.textContent = state.qIdx + 1 < Q_PER_SECTION ? 'Next →' : 'Finish Section ✓';
-  btn.onclick = advanceQuestion;
   state.awaitingNext = true;
 }
 
-// Allow Enter key
+// Allow keyboard input too (desktop / physical keyboard)
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && document.getElementById('screen-test').classList.contains('active')) {
+  if (!document.getElementById('screen-test').classList.contains('active')) return;
+  if (e.key === 'Enter') {
     if (state.awaitingNext) advanceQuestion();
     else submitAnswer();
+  } else if (e.key === 'Backspace') {
+    numpadClear();
+  } else if (e.key >= '0' && e.key <= '9') {
+    numpadPress(e.key);
   }
 });
 
