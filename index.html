@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe Quiz ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff9f0;
+    --card: #ffffff;
+    --add: #ff7043;
+    --add-light: #fff3ef;
+    --sub: #26a69a;
+    --sub-light: #e0f5f3;
+    --mul: #7c4dff;
+    --mul-light: #f0eaff;
+    --text: #2d2d2d;
+    --muted: #888;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Floating background blobs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::before {
+    width: 400px; height: 400px;
+    background: rgba(255,112,67,0.12);
+    top: -100px; left: -100px;
+  }
+  body::after {
+    width: 350px; height: 350px;
+    background: rgba(124,77,255,0.10);
+    bottom: -80px; right: -80px;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(16px, 4vw, 32px) clamp(12px, 4vw, 24px) 56px;
+  }
+
+  /* ── SCREEN MANAGEMENT ── */
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── HEADER ── */
+  .app-header {
+    text-align: center;
+    margin-bottom: clamp(20px, 4vw, 36px);
+  }
+  .app-header .emoji {
+    font-size: clamp(2.4rem, 8vw, 3.2rem);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .app-header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.4rem);
+    color: var(--text);
+    line-height: 1;
+  }
+  .app-header p { color: var(--muted); font-size: clamp(0.85rem, 3vw, 1rem); margin-top: 8px; }
+
+  /* ── WELCOME ── */
+  .welcome-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 2.5vw, 16px);
+    margin: clamp(18px, 4vw, 28px) 0;
+  }
+  .section-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(14px, 3vw, 22px) clamp(10px, 2vw, 16px);
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 3px solid transparent;
+  }
+  .section-card.add { border-color: var(--add); }
+  .section-card.sub { border-color: var(--sub); }
+  .section-card.mul { border-color: var(--mul); }
+  .section-card .icon { font-size: clamp(1.6rem, 5vw, 2.2rem); display: block; margin-bottom: 6px; }
+  .section-card h3 { font-size: clamp(0.82rem, 2.5vw, 1rem); font-weight: 800; }
+  .section-card p { font-size: clamp(0.68rem, 2vw, 0.78rem); color: var(--muted); margin-top: 4px; }
+
+  .welcome-note {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(14px, 3vw, 20px) clamp(16px, 4vw, 24px);
+    box-shadow: var(--shadow);
+    font-size: clamp(0.82rem, 2.5vw, 0.92rem);
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: clamp(20px, 4vw, 28px);
+  }
+  .welcome-note strong { color: var(--text); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: clamp(13px, 3vw, 16px) clamp(24px, 5vw, 32px);
+    border-radius: 50px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1rem, 3vw, 1.1rem);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    width: 100%;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff7043, #ff9800);
+    color: white;
+    box-shadow: 0 6px 20px rgba(255,112,67,0.4);
+    font-size: clamp(1rem, 3.5vw, 1.15rem);
+  }
+  .btn-primary:hover { box-shadow: 0 8px 28px rgba(255,112,67,0.5); transform: translateY(-2px); }
+  .btn-next {
+    background: linear-gradient(135deg, #26a69a, #4db6ac);
+    color: white;
+    box-shadow: 0 6px 20px rgba(38,166,154,0.35);
+  }
+  .btn-next:hover { box-shadow: 0 8px 28px rgba(38,166,154,0.5); transform: translateY(-2px); }
+  .btn-restart {
+    background: linear-gradient(135deg, #7c4dff, #b39ddb);
+    color: white;
+    box-shadow: 0 6px 20px rgba(124,77,255,0.35);
+    margin-top: 14px;
+  }
+  .btn-restart:hover { transform: translateY(-2px); }
+
+  /* ── TEST SCREEN ── */
+  .test-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(14px, 3vw, 22px);
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px clamp(12px, 3vw, 18px);
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: clamp(0.82rem, 2.5vw, 1rem);
+    white-space: nowrap;
+  }
+  .badge-add { background: var(--add-light); color: var(--add); }
+  .badge-sub { background: var(--sub-light); color: var(--sub); }
+  .badge-mul { background: var(--mul-light); color: var(--mul); }
+
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: clamp(0.9rem, 3vw, 1.1rem);
+    background: var(--card);
+    padding: 7px clamp(12px, 3vw, 16px);
+    border-radius: 50px;
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .timer-display.warning { color: #e53935; animation: pulse 0.7s infinite alternate; }
+  @keyframes pulse { from { opacity:1; } to { opacity:0.5; } }
+
+  .progress-bar-wrap {
+    background: #e8e8e8;
+    border-radius: 50px;
+    height: 10px;
+    margin-bottom: clamp(16px, 3vw, 24px);
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+  .fill-add { background: linear-gradient(90deg, #ff7043, #ff9800); }
+  .fill-sub { background: linear-gradient(90deg, #26a69a, #80cbc4); }
+  .fill-mul { background: linear-gradient(90deg, #7c4dff, #b39ddb); }
+
+  .question-counter {
+    text-align: right;
+    font-size: clamp(0.78rem, 2.5vw, 0.88rem);
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(24px, 6vw, 40px) clamp(16px, 5vw, 32px);
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: clamp(16px, 3vw, 24px);
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+  }
+  .question-card.add::before { background: linear-gradient(90deg, #ff7043, #ff9800); }
+  .question-card.sub::before { background: linear-gradient(90deg, #26a69a, #80cbc4); }
+  .question-card.mul::before { background: linear-gradient(90deg, #7c4dff, #b39ddb); }
+
+  .question-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: clamp(20px, 4vw, 28px);
+    color: var(--text);
+  }
+
+  .answer-input {
+    width: 100%;
+    max-width: clamp(140px, 40vw, 200px);
+    padding: clamp(10px, 2.5vw, 14px) clamp(14px, 3vw, 20px);
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    text-align: center;
+    border: 3px solid #e0e0e0;
+    border-radius: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  .answer-input::-webkit-inner-spin-button,
+  .answer-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .answer-input:focus { border-color: var(--add); box-shadow: 0 0 0 3px rgba(255,112,67,0.15); }
+  .answer-input.correct { border-color: #43a047; box-shadow: 0 0 0 3px rgba(67,160,71,0.2); background: #f1fdf2; }
+  .answer-input.wrong { border-color: #e53935; box-shadow: 0 0 0 3px rgba(229,57,53,0.2); background: #fff5f5; animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}
+  }
+
+  .feedback-msg {
+    margin-top: 14px;
+    font-size: clamp(0.95rem, 3vw, 1.1rem);
+    font-weight: 800;
+    min-height: 26px;
+    transition: opacity 0.2s;
+  }
+  .feedback-msg.correct { color: #43a047; }
+  .feedback-msg.wrong { color: #e53935; }
+
+  .section-nav {
+    display: flex;
+    gap: 14px;
+    margin-bottom: clamp(16px, 3vw, 24px);
+    justify-content: center;
+    align-items: center;
+  }
+  .nav-dot {
+    width: clamp(10px, 2.5vw, 14px);
+    height: clamp(10px, 2.5vw, 14px);
+    border-radius: 50%;
+    background: #ddd;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .nav-dot.done-add { background: var(--add); }
+  .nav-dot.done-sub { background: var(--sub); }
+  .nav-dot.done-mul { background: var(--mul); }
+  .nav-dot.active { transform: scale(1.45); }
+
+  /* ── SECTION COMPLETE ── */
+  .section-complete {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(28px, 6vw, 44px) clamp(20px, 5vw, 36px);
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .big-emoji { font-size: clamp(3rem, 10vw, 4.2rem); display: block; margin-bottom: 14px; }
+  .section-complete h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    margin-bottom: 8px;
+  }
+  .score-pill {
+    display: inline-block;
+    padding: clamp(8px, 2vw, 12px) clamp(20px, 5vw, 30px);
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: clamp(1.2rem, 4vw, 1.5rem);
+    margin: 14px 0;
+  }
+  .pill-add { background: var(--add-light); color: var(--add); }
+  .pill-sub { background: var(--sub-light); color: var(--sub); }
+  .pill-mul { background: var(--mul-light); color: var(--mul); }
+  .section-complete p { color: var(--muted); font-size: clamp(0.88rem, 2.5vw, 0.98rem); margin-bottom: 22px; }
+
+  /* ── RESULTS ── */
+  .results-header {
+    text-align: center;
+    margin-bottom: clamp(20px, 4vw, 32px);
+  }
+  .results-header .trophy { font-size: clamp(3.5rem, 12vw, 5rem); display: block; }
+  .results-header h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
+    margin-top: 10px;
+  }
+  .total-score {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.4rem, 9vw, 3.5rem);
+    color: var(--add);
+    display: block;
+    margin: 6px 0;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(10px, 2vw, 14px);
+    margin: clamp(18px, 4vw, 28px) 0;
+  }
+  .result-row {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(14px, 3vw, 20px) clamp(16px, 4vw, 24px);
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 3vw, 16px);
+    box-shadow: var(--shadow);
+  }
+  .result-icon { font-size: clamp(1.5rem, 5vw, 2rem); flex-shrink: 0; }
+  .result-label { flex: 1; min-width: 0; }
+  .result-label strong { display: block; font-size: clamp(0.88rem, 2.5vw, 1rem); font-weight: 800; }
+  .result-label span { font-size: clamp(0.72rem, 2vw, 0.85rem); color: var(--muted); }
+  .result-score { font-family: 'Baloo 2', cursive; font-size: clamp(1.3rem, 4vw, 1.6rem); font-weight: 800; flex-shrink: 0; }
+  .result-score.add { color: var(--add); }
+  .result-score.sub { color: var(--sub); }
+  .result-score.mul { color: var(--mul); }
+
+  .star-rating { font-size: clamp(1.3rem, 5vw, 1.8rem); text-align: center; margin: 14px 0 6px; }
+
+  .result-message {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: clamp(16px, 3vw, 22px) clamp(16px, 4vw, 24px);
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  /* ── TABLET (iPad portrait ~768px) ── */
+  @media (min-width: 600px) {
+    .welcome-grid { gap: 16px; }
+    .section-card { padding: 24px 18px; }
+    .question-card { padding: 40px 40px; }
+    .results-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── PHONE landscape ── */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .app-header { margin-bottom: 14px; }
+    .app-header .emoji { font-size: 2rem; }
+    .question-card { padding: 18px 20px; margin-bottom: 12px; }
+    .question-text { margin-bottom: 14px; }
+    .container { padding-top: 12px; padding-bottom: 24px; }
+    .section-nav { margin-bottom: 12px; }
+    .progress-bar-wrap { margin-bottom: 12px; }
+  }
+
+  /* ── Small phones (< 380px) ── */
+  @media (max-width: 380px) {
+    .welcome-grid { grid-template-columns: 1fr; gap: 10px; }
+    .section-card { padding: 14px 12px; }
+    .test-header { flex-wrap: wrap; }
+    .section-badge { font-size: 0.8rem; padding: 6px 12px; }
+    .timer-display { font-size: 0.85rem; padding: 6px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ══ WELCOME SCREEN ══ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="app-header">
+      <span class="emoji">🎓</span>
+      <h1>Mathe Quiz</h1>
+      <p>Grade 2 · Switzerland</p>
+    </div>
+
+    <div class="welcome-grid">
+      <div class="section-card add">
+        <span class="icon">➕</span>
+        <h3>Addition</h3>
+        <p>Up to 3 digits</p>
+      </div>
+      <div class="section-card sub">
+        <span class="icon">➖</span>
+        <h3>Subtraction</h3>
+        <p>Up to 3 digits</p>
+      </div>
+      <div class="section-card mul">
+        <span class="icon">✖️</span>
+        <h3>Multiplication</h3>
+        <p>Tables up to 10×10</p>
+      </div>
+    </div>
+
+    <div class="welcome-note">
+      <strong>📋 How it works:</strong><br>
+      Each section has <strong>15 questions</strong> and a shared timer of <strong>20 minutes</strong>. Answer as many as you can! The questions are different every time. 🌟
+    </div>
+
+    <button class="btn btn-primary" onclick="startTest()">🚀 Start the Quiz!</button>
+  </div>
+
+  <!-- ══ TEST SCREEN ══ -->
+  <div class="screen" id="screen-test">
+    <div class="test-header">
+      <div class="section-badge" id="section-badge">➕ Addition</div>
+      <div class="timer-display" id="timer-display">⏱ 15:00</div>
+    </div>
+
+    <div class="section-nav">
+      <div class="nav-dot active" id="dot-add" title="Addition"></div>
+      <div class="nav-dot" id="dot-sub" title="Subtraction"></div>
+      <div class="nav-dot" id="dot-mul" title="Multiplication"></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill fill-add" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="question-counter" id="q-counter">Question 1 of 15</div>
+
+    <div class="question-card add" id="question-card">
+      <div class="question-text" id="question-text">12 + 34 = ?</div>
+      <input class="answer-input" id="answer-input" type="number" placeholder="?" autocomplete="off" />
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+
+    <button class="btn btn-next" id="submit-btn" onclick="submitAnswer()">Check ✓</button>
+  </div>
+
+  <!-- ══ SECTION COMPLETE SCREEN ══ -->
+  <div class="screen" id="screen-section-complete">
+    <div class="section-complete">
+      <span class="big-emoji" id="complete-emoji">🎉</span>
+      <h2 id="complete-title">Addition Done!</h2>
+      <div class="score-pill pill-add" id="complete-score">12 / 15</div>
+      <p id="complete-msg">Great job! Ready for the next section?</p>
+      <button class="btn btn-next" onclick="nextSection()">Next Section →</button>
+    </div>
+  </div>
+
+  <!-- ══ RESULTS SCREEN ══ -->
+  <div class="screen" id="screen-results">
+    <div class="results-header">
+      <span class="trophy" id="results-trophy">🏆</span>
+      <h2>Quiz Complete!</h2>
+      <span class="total-score" id="total-score-display"></span>
+      <div class="star-rating" id="star-rating"></div>
+    </div>
+
+    <div class="result-message" id="result-message"></div>
+
+    <div class="results-grid">
+      <div class="result-row">
+        <span class="result-icon">➕</span>
+        <div class="result-label">
+          <strong>Addition</strong>
+          <span>Up to 3 digits</span>
+        </div>
+        <span class="result-score add" id="score-add">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">➖</span>
+        <div class="result-label">
+          <strong>Subtraction</strong>
+          <span>Up to 3 digits</span>
+        </div>
+        <span class="result-score sub" id="score-sub">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-icon">✖️</span>
+        <div class="result-label">
+          <strong>Multiplication</strong>
+          <span>Tables up to 10×10</span>
+        </div>
+        <span class="result-score mul" id="score-mul">—</span>
+      </div>
+    </div>
+
+    <button class="btn btn-restart" onclick="restartTest()">🔄 Try Again!</button>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//   QUESTION GENERATORS
+// ═══════════════════════════════════════
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function genAddition(count) {
+  const pool = [];
+  const seen = new Set();
+  // Types: single+single, double+double (no carry), double+double (carry),
+  //        double+triple, triple+double, triple+triple
+  const types = ['s+s', 'd+d_easy', 'd+d_carry', 'd+t', 't+d', 't+t'];
+  while (pool.length < count * 4) {
+    const t = types[Math.floor(Math.random() * types.length)];
+    let a, b;
+    if (t === 's+s') {
+      a = Math.floor(Math.random() * 9) + 1;          // 1–9
+      b = Math.floor(Math.random() * 9) + 1;          // 1–9
+    } else if (t === 'd+d_easy') {
+      a = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 5);   // round-ish 2-digit
+      b = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 5);
+    } else if (t === 'd+d_carry') {
+      a = Math.floor(Math.random() * 50) + 20;        // 20–69
+      b = Math.floor(Math.random() * 50) + 20;        // 20–69 (may carry)
+    } else if (t === 'd+t') {
+      b = Math.floor(Math.random() * 80) + 10;        // 2-digit: 10–89
+      a = Math.floor(Math.random() * 800) + 100;      // 3-digit: 100–899
+    } else if (t === 't+d') {
+      a = Math.floor(Math.random() * 80) + 10;        // 2-digit: 10–89
+      b = Math.floor(Math.random() * 800) + 100;      // 3-digit: 100–899
+    } else {
+      a = Math.floor(Math.random() * 500) + 100;      // 3-digit
+      b = Math.floor(Math.random() * 400) + 50;       // 3-digit
+    }
+    // Always show larger number first
+    const big = Math.max(a, b), small = Math.min(a, b);
+    const key = `${big}+${small}`;
+    if (!seen.has(key) && big + small <= 999) {
+      seen.add(key);
+      pool.push({ text: `${big} + ${small} = ?`, answer: big + small });
+    }
+  }
+  return shuffle(pool).slice(0, count);
+}
+
+function genSubtraction(count) {
+  const pool = [];
+  const seen = new Set();
+  // Types: single from single, double from double (easy), double from double (borrow),
+  //        double from triple, triple from triple
+  const types = ['s-s', 'd-d_easy', 'd-d_borrow', 'd-t', 't-t'];
+  while (pool.length < count * 4) {
+    const t = types[Math.floor(Math.random() * types.length)];
+    let a, b;
+    if (t === 's-s') {
+      b = Math.floor(Math.random() * 8) + 1;          // 1–8
+      a = b + Math.floor(Math.random() * 9) + 1;      // b+1 to b+9
+    } else if (t === 'd-d_easy') {
+      // tens digits differ so no borrow needed
+      const tens = Math.floor(Math.random() * 7) + 2; // 2–8
+      a = tens * 10 + Math.floor(Math.random() * 9);
+      b = (tens - Math.floor(Math.random() * (tens - 1)) - 1) * 10 + Math.floor(Math.random() * 9);
+      if (b < 10) b = 10 + Math.floor(Math.random() * 9);
+    } else if (t === 'd-d_borrow') {
+      a = Math.floor(Math.random() * 70) + 21;        // 21–90
+      b = Math.floor(Math.random() * (a - 10)) + 10; // 2-digit, less than a
+    } else if (t === 'd-t') {
+      // 2-digit subtracted from 3-digit, result always positive
+      b = Math.floor(Math.random() * 89) + 10;        // 2-digit: 10–98
+      a = b + Math.floor(Math.random() * 800) + 10;   // 3-digit: b+10 to b+809
+      if (a > 999) a = 999;
+    } else {
+      // triple − triple
+      a = Math.floor(Math.random() * 700) + 200;      // 200–899
+      b = Math.floor(Math.random() * (a - 101)) + 10; // at least 10, leaves positive result
+    }
+    // Always show larger number first (a must be > b for positive result)
+    const big = Math.max(a, b), small = Math.min(a, b);
+    const key = `${big}-${small}`;
+    if (!seen.has(key) && big - small > 0 && big <= 999 && small >= 1) {
+      seen.add(key);
+      pool.push({ text: `${big} − ${small} = ?`, answer: big - small });
+    }
+  }
+  return shuffle(pool).slice(0, count);
+}
+
+function genMultiplication(count) {
+  const pool = [];
+  const seen = new Set();
+  // All combos 1-10 x 1-10
+  for (let a = 1; a <= 10; a++) {
+    for (let b = 1; b <= 10; b++) {
+      const key = `${Math.min(a,b)}x${Math.max(a,b)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        pool.push({ text: `${a} × ${b} = ?`, answer: a * b });
+      }
+    }
+  }
+  return shuffle(pool).slice(0, count);
+}
+
+// ═══════════════════════════════════════
+//   STATE
+// ═══════════════════════════════════════
+
+const SECTIONS = [
+  { key: 'add', label: 'Addition', icon: '➕', badgeClass: 'badge-add', cardClass: 'add', fillClass: 'fill-add', pillClass: 'pill-add', dotClass: 'done-add' },
+  { key: 'sub', label: 'Subtraction', icon: '➖', badgeClass: 'badge-sub', cardClass: 'sub', fillClass: 'fill-sub', pillClass: 'pill-sub', dotClass: 'done-sub' },
+  { key: 'mul', label: 'Multiplication', icon: '✖️', badgeClass: 'badge-mul', cardClass: 'mul', fillClass: 'fill-mul', pillClass: 'pill-mul', dotClass: 'done-mul' },
+];
+
+const Q_PER_SECTION = 15;
+const TOTAL_TIME = 20 * 60; // seconds
+
+let state = {};
+
+function initState() {
+  state = {
+    sectionIdx: 0,
+    questions: [
+      genAddition(Q_PER_SECTION),
+      genSubtraction(Q_PER_SECTION),
+      genMultiplication(Q_PER_SECTION),
+    ],
+    qIdx: 0,
+    scores: [0, 0, 0],
+    answered: [0, 0, 0],
+    timeLeft: TOTAL_TIME,
+    timerInterval: null,
+    awaitingNext: false,
+  };
+}
+
+// ═══════════════════════════════════════
+//   TIMER
+// ═══════════════════════════════════════
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      forceEndTest();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const el = document.getElementById('timer-display');
+  el.textContent = '⏱ ' + formatTime(state.timeLeft);
+  el.classList.toggle('warning', state.timeLeft <= 60);
+}
+
+// ═══════════════════════════════════════
+//   SCREENS
+// ═══════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ═══════════════════════════════════════
+//   START
+// ═══════════════════════════════════════
+
+function startTest() {
+  initState();
+  showScreen('test');
+  renderSection();
+  startTimer();
+}
+
+// ═══════════════════════════════════════
+//   RENDER CURRENT QUESTION
+// ═══════════════════════════════════════
+
+function renderSection() {
+  const sec = SECTIONS[state.sectionIdx];
+  const q = state.questions[state.sectionIdx][state.qIdx];
+
+  // Badge
+  const badge = document.getElementById('section-badge');
+  badge.textContent = sec.icon + ' ' + sec.label;
+  badge.className = 'section-badge ' + sec.badgeClass;
+
+  // Progress
+  const fill = document.getElementById('progress-fill');
+  fill.className = 'progress-bar-fill ' + sec.fillClass;
+  fill.style.width = (state.qIdx / Q_PER_SECTION * 100) + '%';
+
+  // Counter
+  document.getElementById('q-counter').textContent =
+    `Question ${state.qIdx + 1} of ${Q_PER_SECTION}`;
+
+  // Card
+  const card = document.getElementById('question-card');
+  card.className = 'question-card ' + sec.cardClass;
+  document.getElementById('question-text').textContent = q.text;
+
+  // Input
+  const input = document.getElementById('answer-input');
+  input.value = '';
+  input.className = 'answer-input';
+  input.disabled = false;
+  input.focus();
+
+  // Feedback
+  document.getElementById('feedback-msg').textContent = '';
+  document.getElementById('feedback-msg').className = 'feedback-msg';
+
+  // Button
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Check ✓';
+  btn.onclick = submitAnswer;
+
+  // Dots
+  updateDots();
+  updateTimerUI();
+
+  state.awaitingNext = false;
+}
+
+function updateDots() {
+  ['add','sub','mul'].forEach((k,i) => {
+    const dot = document.getElementById('dot-' + k);
+    dot.className = 'nav-dot';
+    if (i < state.sectionIdx) dot.classList.add(SECTIONS[i].dotClass);
+    if (i === state.sectionIdx) dot.classList.add('active');
+  });
+}
+
+// ═══════════════════════════════════════
+//   ANSWER HANDLING
+// ═══════════════════════════════════════
+
+function submitAnswer() {
+  if (state.awaitingNext) { advanceQuestion(); return; }
+
+  const input = document.getElementById('answer-input');
+  const val = input.value.trim();
+  if (val === '') { input.focus(); return; }
+
+  const q = state.questions[state.sectionIdx][state.qIdx];
+  const userAns = parseInt(val, 10);
+  const correct = userAns === q.answer;
+
+  state.answered[state.sectionIdx]++;
+  if (correct) state.scores[state.sectionIdx]++;
+
+  input.className = 'answer-input ' + (correct ? 'correct' : 'wrong');
+  input.disabled = true;
+
+  const fb = document.getElementById('feedback-msg');
+  if (correct) {
+    fb.textContent = ['Great job! 🌟', 'Correct! 🎉', 'Excellent! ⭐', 'Perfect! 🥳', 'Brilliant! 💫'][Math.floor(Math.random() * 5)];
+    fb.className = 'feedback-msg correct';
+  } else {
+    fb.textContent = `Not quite — the answer is ${q.answer} 😊`;
+    fb.className = 'feedback-msg wrong';
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = state.qIdx + 1 < Q_PER_SECTION ? 'Next →' : 'Finish Section ✓';
+  btn.onclick = advanceQuestion;
+  state.awaitingNext = true;
+}
+
+// Allow Enter key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('screen-test').classList.contains('active')) {
+    if (state.awaitingNext) advanceQuestion();
+    else submitAnswer();
+  }
+});
+
+function advanceQuestion() {
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = ((state.qIdx + 1) / Q_PER_SECTION * 100) + '%';
+
+  if (state.qIdx + 1 >= Q_PER_SECTION) {
+    showSectionComplete();
+  } else {
+    state.qIdx++;
+    renderSection();
+  }
+}
+
+// ═══════════════════════════════════════
+//   SECTION COMPLETE
+// ═══════════════════════════════════════
+
+function showSectionComplete() {
+  const sec = SECTIONS[state.sectionIdx];
+  const score = state.scores[state.sectionIdx];
+  const total = Q_PER_SECTION;
+  const pct = score / total;
+
+  document.getElementById('complete-emoji').textContent =
+    pct >= 0.9 ? '🏆' : pct >= 0.7 ? '🌟' : pct >= 0.5 ? '😊' : '💪';
+  document.getElementById('complete-title').textContent = sec.label + ' Done!';
+
+  const pill = document.getElementById('complete-score');
+  pill.textContent = `${score} / ${total}`;
+  pill.className = 'score-pill ' + sec.pillClass;
+
+  const msgs = {
+    high: ['Amazing work! 🌟', 'Super star! ⭐', 'Incredible! 🏆'],
+    mid: ['Well done! 😊', 'Good effort! 👍', 'Nice job! 🎉'],
+    low: ['Keep practising! 💪', 'You\'re getting there! 🌱', 'Don\'t give up! 🤗'],
+  };
+  const mset = pct >= 0.8 ? msgs.high : pct >= 0.5 ? msgs.mid : msgs.low;
+  document.getElementById('complete-msg').textContent =
+    mset[Math.floor(Math.random() * mset.length)] + (state.sectionIdx < 2 ? ' Ready for the next section?' : '');
+
+  const nextBtn = document.querySelector('#screen-section-complete .btn-next');
+  if (state.sectionIdx >= 2) {
+    nextBtn.textContent = 'See Results 🎊';
+    nextBtn.onclick = showResults;
+  } else {
+    nextBtn.textContent = 'Next Section →';
+    nextBtn.onclick = nextSection;
+  }
+
+  showScreen('section-complete');
+}
+
+function nextSection() {
+  state.sectionIdx++;
+  state.qIdx = 0;
+  showScreen('test');
+  renderSection();
+}
+
+// ═══════════════════════════════════════
+//   FORCE END (timer)
+// ═══════════════════════════════════════
+
+function forceEndTest() {
+  showResults(true);
+}
+
+// ═══════════════════════════════════════
+//   RESULTS
+// ═══════════════════════════════════════
+
+function showResults(timedOut) {
+  clearInterval(state.timerInterval);
+
+  const total = state.scores.reduce((a, b) => a + b, 0);
+  const maxTotal = Q_PER_SECTION * 3;
+  const pct = total / maxTotal;
+
+  // Update answered for current (unfinished) section if timed out
+  document.getElementById('score-add').textContent = `${state.scores[0]} / ${Q_PER_SECTION}`;
+  document.getElementById('score-sub').textContent = `${state.scores[1]} / ${Q_PER_SECTION}`;
+  document.getElementById('score-mul').textContent = `${state.scores[2]} / ${Q_PER_SECTION}`;
+
+  document.getElementById('total-score-display').textContent = `${total} / ${maxTotal}`;
+
+  const stars = pct >= 0.9 ? '⭐⭐⭐' : pct >= 0.7 ? '⭐⭐' : pct >= 0.5 ? '⭐' : '';
+  document.getElementById('star-rating').textContent = stars;
+
+  const trophy = pct >= 0.9 ? '🏆' : pct >= 0.7 ? '🌟' : pct >= 0.5 ? '😊' : '💪';
+  document.getElementById('results-trophy').textContent = trophy;
+
+  const msgs = [
+    [0.9, 'Wunderbar! You\'re a maths superstar! Keep shining! 🌟'],
+    [0.75, 'Great work! You\'re really good at maths! 🎉'],
+    [0.6, 'Well done! A little more practice and you\'ll be unstoppable! 💪'],
+    [0.4, 'Good try! Every practice makes you better! 🌱'],
+    [0, 'Don\'t worry — keep practising and you\'ll improve! 🤗'],
+  ];
+  const msg = msgs.find(([t]) => pct >= t)[1];
+  const prefix = timedOut ? '⏰ Time\'s up! ' : '';
+  document.getElementById('result-message').textContent = prefix + msg;
+
+  showScreen('results');
+}
+
+// ═══════════════════════════════════════
+//   RESTART
+// ═══════════════════════════════════════
+
+function restartTest() {
+  showScreen('welcome');
+}
+
+</script>
+</body>
+</html>
