@@ -86,26 +86,78 @@
   .app-header p { color: var(--muted); font-size: clamp(0.85rem, 3vw, 1rem); margin-top: 8px; }
 
   /* ── WELCOME ── */
-  .welcome-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(10px, 2.5vw, 16px);
-    margin: clamp(18px, 4vw, 28px) 0;
+  .choose-label {
+    text-align: center;
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: clamp(14px, 3vw, 20px);
   }
-  .section-card {
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(12px, 2.5vw, 16px);
+    margin-bottom: clamp(20px, 4vw, 28px);
+  }
+
+  .module-card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 0 clamp(12px, 3vw, 18px);
     background: var(--card);
     border-radius: var(--radius);
-    padding: clamp(14px, 3vw, 22px) clamp(10px, 2vw, 16px);
-    text-align: center;
+    padding: clamp(18px, 4vw, 26px) clamp(18px, 4vw, 26px);
     box-shadow: var(--shadow);
     border: 3px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.18s, box-shadow 0.18s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
   }
-  .section-card.add { border-color: var(--add); }
-  .section-card.sub { border-color: var(--sub); }
-  .section-card.mul { border-color: var(--mul); }
-  .section-card .icon { font-size: clamp(1.6rem, 5vw, 2.2rem); display: block; margin-bottom: 6px; }
-  .section-card h3 { font-size: clamp(0.82rem, 2.5vw, 1rem); font-weight: 800; }
-  .section-card p { font-size: clamp(0.68rem, 2vw, 0.78rem); color: var(--muted); margin-top: 4px; }
+  .module-card:hover  { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.13); }
+  .module-card:active { transform: scale(0.98); }
+  .module-card.add { border-color: var(--add); }
+  .module-card.sub { border-color: var(--sub); }
+  .module-card.mul { border-color: var(--mul); }
+
+  .module-icon {
+    font-size: clamp(2rem, 7vw, 2.8rem);
+    grid-row: 1 / 3;
+    grid-column: 1;
+    line-height: 1;
+  }
+  .module-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.2rem, 4vw, 1.5rem);
+    font-weight: 800;
+    color: var(--text);
+    grid-row: 1;
+    grid-column: 2;
+    line-height: 1.1;
+  }
+  .module-desc {
+    font-size: clamp(0.75rem, 2.2vw, 0.88rem);
+    color: var(--muted);
+    grid-row: 2;
+    grid-column: 2;
+    margin-top: 3px;
+  }
+  .module-start {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    font-weight: 800;
+    grid-row: 1 / 3;
+    grid-column: 3;
+    padding-left: 8px;
+  }
+  .module-card.add .module-start { color: var(--add); }
+  .module-card.sub .module-start { color: var(--sub); }
+  .module-card.mul .module-start { color: var(--mul); }
 
   .welcome-note {
     background: var(--card);
@@ -267,7 +319,7 @@
   .feedback-msg.wrong { color: #e53935; }
 
   .section-nav {
-    display: flex;
+    display: none;
     gap: 14px;
     margin-bottom: clamp(16px, 3vw, 24px);
     justify-content: center;
@@ -459,8 +511,7 @@
 
   /* ── Small phones (< 380px) ── */
   @media (max-width: 380px) {
-    .welcome-grid { grid-template-columns: 1fr; gap: 10px; }
-    .section-card { padding: 14px 12px; }
+    .module-card { padding: 14px 12px; }
     .test-header { flex-wrap: wrap; }
     .section-badge { font-size: 0.8rem; padding: 6px 12px; }
     .timer-display { font-size: 0.85rem; padding: 6px 12px; }
@@ -474,34 +525,36 @@
   <div class="screen active" id="screen-welcome">
     <div class="app-header">
       <span class="emoji">🎓</span>
-      <h1>Mathe Quiz</h1>
+      <h1>Maths Quiz</h1>
       <p>Grade 2 · Switzerland</p>
     </div>
 
-    <div class="welcome-grid">
-      <div class="section-card add">
-        <span class="icon">➕</span>
-        <h3>Addition</h3>
-        <p>Up to 3 digits</p>
-      </div>
-      <div class="section-card sub">
-        <span class="icon">➖</span>
-        <h3>Subtraction</h3>
-        <p>Up to 3 digits</p>
-      </div>
-      <div class="section-card mul">
-        <span class="icon">✖️</span>
-        <h3>Multiplication</h3>
-        <p>Tables up to 10×10</p>
-      </div>
+    <p class="choose-label">Choose a section to practise:</p>
+
+    <div class="module-grid">
+      <button class="module-card add" onclick="startTest(0)">
+        <span class="module-icon">➕</span>
+        <span class="module-title">Addition</span>
+        <span class="module-desc">Up to 3 digits · mixed sizes</span>
+        <span class="module-start">Start →</span>
+      </button>
+      <button class="module-card sub" onclick="startTest(1)">
+        <span class="module-icon">➖</span>
+        <span class="module-title">Subtraction</span>
+        <span class="module-desc">Up to 3 digits · always positive</span>
+        <span class="module-start">Start →</span>
+      </button>
+      <button class="module-card mul" onclick="startTest(2)">
+        <span class="module-icon">✖️</span>
+        <span class="module-title">Multiplication</span>
+        <span class="module-desc">Tables up to 10 × 10</span>
+        <span class="module-start">Start →</span>
+      </button>
     </div>
 
     <div class="welcome-note">
-      <strong>📋 How it works:</strong><br>
-      Each section has <strong>15 questions</strong> and a shared timer of <strong>20 minutes</strong>. Answer as many as you can! The questions are different every time. 🌟
+      <strong>📋 How it works:</strong> Pick any section. You'll get <strong>15 questions</strong> with a <strong>20‑minute timer</strong>. Questions are different every time! 🌟
     </div>
-
-    <button class="btn btn-primary" onclick="startTest()">🚀 Start the Quiz!</button>
   </div>
 
   <!-- ══ TEST SCREEN ══ -->
@@ -554,8 +607,8 @@
       <span class="big-emoji" id="complete-emoji">🎉</span>
       <h2 id="complete-title">Addition Done!</h2>
       <div class="score-pill pill-add" id="complete-score">12 / 15</div>
-      <p id="complete-msg">Great job! Ready for the next section?</p>
-      <button class="btn btn-next" onclick="nextSection()">Next Section →</button>
+      <p id="complete-msg">Great job!</p>
+      <button class="btn btn-next" id="complete-action-btn" onclick="showResults()">See Results 🎊</button>
     </div>
   </div>
 
@@ -563,41 +616,19 @@
   <div class="screen" id="screen-results">
     <div class="results-header">
       <span class="trophy" id="results-trophy">🏆</span>
-      <h2>Quiz Complete!</h2>
+      <h2 id="results-title">Quiz Complete!</h2>
       <span class="total-score" id="total-score-display"></span>
       <div class="star-rating" id="star-rating"></div>
     </div>
 
     <div class="result-message" id="result-message"></div>
 
-    <div class="results-grid">
-      <div class="result-row">
-        <span class="result-icon">➕</span>
-        <div class="result-label">
-          <strong>Addition</strong>
-          <span>Up to 3 digits</span>
-        </div>
-        <span class="result-score add" id="score-add">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-icon">➖</span>
-        <div class="result-label">
-          <strong>Subtraction</strong>
-          <span>Up to 3 digits</span>
-        </div>
-        <span class="result-score sub" id="score-sub">—</span>
-      </div>
-      <div class="result-row">
-        <span class="result-icon">✖️</span>
-        <div class="result-label">
-          <strong>Multiplication</strong>
-          <span>Tables up to 10×10</span>
-        </div>
-        <span class="result-score mul" id="score-mul">—</span>
-      </div>
+    <div class="results-grid" id="results-grid">
+      <!-- filled dynamically -->
     </div>
 
-    <button class="btn btn-restart" onclick="restartTest()">🔄 Try Again!</button>
+    <button class="btn btn-next" onclick="retrySection()" style="margin-bottom:12px">🔁 Try Again</button>
+    <button class="btn btn-restart" onclick="restartTest()">🏠 Choose Another Section</button>
   </div>
 
 </div>
@@ -619,32 +650,29 @@ function shuffle(arr) {
 function genAddition(count) {
   const pool = [];
   const seen = new Set();
-  // Types: single+single, double+double (no carry), double+double (carry),
-  //        double+triple, triple+double, triple+triple
   const types = ['s+s', 'd+d_easy', 'd+d_carry', 'd+t', 't+d', 't+t'];
   while (pool.length < count * 4) {
     const t = types[Math.floor(Math.random() * types.length)];
     let a, b;
     if (t === 's+s') {
-      a = Math.floor(Math.random() * 9) + 1;          // 1–9
-      b = Math.floor(Math.random() * 9) + 1;          // 1–9
+      a = Math.floor(Math.random() * 9) + 1;
+      b = Math.floor(Math.random() * 9) + 1;
     } else if (t === 'd+d_easy') {
-      a = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 5);   // round-ish 2-digit
+      a = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 5);
       b = Math.floor(Math.random() * 9) * 10 + Math.floor(Math.random() * 5);
     } else if (t === 'd+d_carry') {
-      a = Math.floor(Math.random() * 50) + 20;        // 20–69
-      b = Math.floor(Math.random() * 50) + 20;        // 20–69 (may carry)
+      a = Math.floor(Math.random() * 50) + 20;
+      b = Math.floor(Math.random() * 50) + 20;
     } else if (t === 'd+t') {
-      b = Math.floor(Math.random() * 80) + 10;        // 2-digit: 10–89
-      a = Math.floor(Math.random() * 800) + 100;      // 3-digit: 100–899
+      b = Math.floor(Math.random() * 80) + 10;
+      a = Math.floor(Math.random() * 800) + 100;
     } else if (t === 't+d') {
-      a = Math.floor(Math.random() * 80) + 10;        // 2-digit: 10–89
-      b = Math.floor(Math.random() * 800) + 100;      // 3-digit: 100–899
+      a = Math.floor(Math.random() * 80) + 10;
+      b = Math.floor(Math.random() * 800) + 100;
     } else {
-      a = Math.floor(Math.random() * 500) + 100;      // 3-digit
-      b = Math.floor(Math.random() * 400) + 50;       // 3-digit
+      a = Math.floor(Math.random() * 500) + 100;
+      b = Math.floor(Math.random() * 400) + 50;
     }
-    // Always show larger number first
     const big = Math.max(a, b), small = Math.min(a, b);
     const key = `${big}+${small}`;
     if (!seen.has(key) && big + small <= 999) {
@@ -658,35 +686,29 @@ function genAddition(count) {
 function genSubtraction(count) {
   const pool = [];
   const seen = new Set();
-  // Types: single from single, double from double (easy), double from double (borrow),
-  //        double from triple, triple from triple
   const types = ['s-s', 'd-d_easy', 'd-d_borrow', 'd-t', 't-t'];
   while (pool.length < count * 4) {
     const t = types[Math.floor(Math.random() * types.length)];
     let a, b;
     if (t === 's-s') {
-      b = Math.floor(Math.random() * 8) + 1;          // 1–8
-      a = b + Math.floor(Math.random() * 9) + 1;      // b+1 to b+9
+      b = Math.floor(Math.random() * 8) + 1;
+      a = b + Math.floor(Math.random() * 9) + 1;
     } else if (t === 'd-d_easy') {
-      // tens digits differ so no borrow needed
-      const tens = Math.floor(Math.random() * 7) + 2; // 2–8
+      const tens = Math.floor(Math.random() * 7) + 2;
       a = tens * 10 + Math.floor(Math.random() * 9);
       b = (tens - Math.floor(Math.random() * (tens - 1)) - 1) * 10 + Math.floor(Math.random() * 9);
       if (b < 10) b = 10 + Math.floor(Math.random() * 9);
     } else if (t === 'd-d_borrow') {
-      a = Math.floor(Math.random() * 70) + 21;        // 21–90
-      b = Math.floor(Math.random() * (a - 10)) + 10; // 2-digit, less than a
+      a = Math.floor(Math.random() * 70) + 21;
+      b = Math.floor(Math.random() * (a - 10)) + 10;
     } else if (t === 'd-t') {
-      // 2-digit subtracted from 3-digit, result always positive
-      b = Math.floor(Math.random() * 89) + 10;        // 2-digit: 10–98
-      a = b + Math.floor(Math.random() * 800) + 10;   // 3-digit: b+10 to b+809
+      b = Math.floor(Math.random() * 89) + 10;
+      a = b + Math.floor(Math.random() * 800) + 10;
       if (a > 999) a = 999;
     } else {
-      // triple − triple
-      a = Math.floor(Math.random() * 700) + 200;      // 200–899
-      b = Math.floor(Math.random() * (a - 101)) + 10; // at least 10, leaves positive result
+      a = Math.floor(Math.random() * 700) + 200;
+      b = Math.floor(Math.random() * (a - 101)) + 10;
     }
-    // Always show larger number first (a must be > b for positive result)
     const big = Math.max(a, b), small = Math.min(a, b);
     const key = `${big}-${small}`;
     if (!seen.has(key) && big - small > 0 && big <= 999 && small >= 1) {
@@ -700,7 +722,6 @@ function genSubtraction(count) {
 function genMultiplication(count) {
   const pool = [];
   const seen = new Set();
-  // All combos 1-10 x 1-10
   for (let a = 1; a <= 10; a++) {
     for (let b = 1; b <= 10; b++) {
       const key = `${Math.min(a,b)}x${Math.max(a,b)}`;
@@ -714,13 +735,13 @@ function genMultiplication(count) {
 }
 
 // ═══════════════════════════════════════
-//   STATE
+//   CONSTANTS & STATE
 // ═══════════════════════════════════════
 
 const SECTIONS = [
-  { key: 'add', label: 'Addition', icon: '➕', badgeClass: 'badge-add', cardClass: 'add', fillClass: 'fill-add', pillClass: 'pill-add', dotClass: 'done-add' },
-  { key: 'sub', label: 'Subtraction', icon: '➖', badgeClass: 'badge-sub', cardClass: 'sub', fillClass: 'fill-sub', pillClass: 'pill-sub', dotClass: 'done-sub' },
-  { key: 'mul', label: 'Multiplication', icon: '✖️', badgeClass: 'badge-mul', cardClass: 'mul', fillClass: 'fill-mul', pillClass: 'pill-mul', dotClass: 'done-mul' },
+  { key: 'add', label: 'Addition',       icon: '➕', badgeClass: 'badge-add', cardClass: 'add', fillClass: 'fill-add', pillClass: 'pill-add', dotClass: 'done-add', gen: genAddition       },
+  { key: 'sub', label: 'Subtraction',    icon: '➖', badgeClass: 'badge-sub', cardClass: 'sub', fillClass: 'fill-sub', pillClass: 'pill-sub', dotClass: 'done-sub', gen: genSubtraction    },
+  { key: 'mul', label: 'Multiplication', icon: '✖️', badgeClass: 'badge-mul', cardClass: 'mul', fillClass: 'fill-mul', pillClass: 'pill-mul', dotClass: 'done-mul', gen: genMultiplication },
 ];
 
 const Q_PER_SECTION = 15;
@@ -728,17 +749,13 @@ const TOTAL_TIME = 20 * 60; // seconds
 
 let state = {};
 
-function initState() {
+function initState(sectionIdx) {
+  const sec = SECTIONS[sectionIdx];
   state = {
-    sectionIdx: 0,
-    questions: [
-      genAddition(Q_PER_SECTION),
-      genSubtraction(Q_PER_SECTION),
-      genMultiplication(Q_PER_SECTION),
-    ],
+    sectionIdx,
+    questions: sec.gen(Q_PER_SECTION),
     qIdx: 0,
-    scores: [0, 0, 0],
-    answered: [0, 0, 0],
+    score: 0,
     timeLeft: TOTAL_TIME,
     timerInterval: null,
     awaitingNext: false,
@@ -784,13 +801,13 @@ function showScreen(id) {
 }
 
 // ═══════════════════════════════════════
-//   START
+//   START — accepts a section index
 // ═══════════════════════════════════════
 
-function startTest() {
-  initState();
+function startTest(sectionIdx) {
+  initState(sectionIdx);
   showScreen('test');
-  renderSection();
+  renderQuestion();
   startTimer();
 }
 
@@ -798,9 +815,9 @@ function startTest() {
 //   RENDER CURRENT QUESTION
 // ═══════════════════════════════════════
 
-function renderSection() {
+function renderQuestion() {
   const sec = SECTIONS[state.sectionIdx];
-  const q = state.questions[state.sectionIdx][state.qIdx];
+  const q   = state.questions[state.qIdx];
 
   // Badge
   const badge = document.getElementById('section-badge');
@@ -830,20 +847,8 @@ function renderSection() {
   document.getElementById('feedback-msg').textContent = '';
   document.getElementById('feedback-msg').className = 'feedback-msg';
 
-  // Dots
-  updateDots();
   updateTimerUI();
-
   state.awaitingNext = false;
-}
-
-function updateDots() {
-  ['add','sub','mul'].forEach((k,i) => {
-    const dot = document.getElementById('dot-' + k);
-    dot.className = 'nav-dot';
-    if (i < state.sectionIdx) dot.classList.add(SECTIONS[i].dotClass);
-    if (i === state.sectionIdx) dot.classList.add('active');
-  });
 }
 
 // ═══════════════════════════════════════
@@ -854,16 +859,17 @@ function updateAnswerDisplay() {
   const display = document.getElementById('answer-display');
   if (state.currentInput === '') {
     display.innerHTML = '<span class="answer-placeholder">?</span>';
-    display.classList.remove('has-value');
+    display.classList.remove('has-value', 'correct', 'wrong');
   } else {
     display.textContent = state.currentInput;
     display.classList.add('has-value');
+    display.classList.remove('correct', 'wrong');
   }
 }
 
 function numpadPress(digit) {
   if (state.awaitingNext) { advanceQuestion(); return; }
-  if (state.currentInput.length >= 4) return; // max 4 digits (999 + safety)
+  if (state.currentInput.length >= 4) return;
   state.currentInput += digit;
   updateAnswerDisplay();
 }
@@ -875,10 +881,7 @@ function numpadClear() {
 }
 
 function setNumpadEnabled(enabled) {
-  document.querySelectorAll('.numpad-btn').forEach(btn => {
-    btn.disabled = !enabled;
-  });
-  // Keep backspace and check always visible but check changes label
+  document.querySelectorAll('.numpad-btn').forEach(btn => btn.disabled = !enabled);
   const checkBtn = document.getElementById('numpad-check-btn');
   if (checkBtn) checkBtn.disabled = false;
 }
@@ -891,19 +894,17 @@ function submitAnswer() {
   if (state.awaitingNext) { advanceQuestion(); return; }
 
   const val = state.currentInput.trim();
-  if (val === '') return; // nothing entered yet
+  if (val === '') return;
 
-  const q = state.questions[state.sectionIdx][state.qIdx];
+  const q = state.questions[state.qIdx];
   const userAns = parseInt(val, 10);
   const correct = userAns === q.answer;
 
-  state.answered[state.sectionIdx]++;
-  if (correct) state.scores[state.sectionIdx]++;
+  if (correct) state.score++;
 
   const display = document.getElementById('answer-display');
   display.className = 'answer-display has-value ' + (correct ? 'correct' : 'wrong');
 
-  // Disable number/clear buttons but keep check as "Next"
   document.querySelectorAll('.numpad-btn:not(#numpad-check-btn):not(.numpad-clear)').forEach(btn => btn.disabled = true);
   document.querySelector('.numpad-clear').disabled = true;
 
@@ -922,7 +923,7 @@ function submitAnswer() {
   state.awaitingNext = true;
 }
 
-// Allow keyboard input too (desktop / physical keyboard)
+// Keyboard support (desktop)
 document.addEventListener('keydown', e => {
   if (!document.getElementById('screen-test').classList.contains('active')) return;
   if (e.key === 'Enter') {
@@ -940,10 +941,11 @@ function advanceQuestion() {
   fill.style.width = ((state.qIdx + 1) / Q_PER_SECTION * 100) + '%';
 
   if (state.qIdx + 1 >= Q_PER_SECTION) {
+    clearInterval(state.timerInterval);
     showSectionComplete();
   } else {
     state.qIdx++;
-    renderSection();
+    renderQuestion();
   }
 }
 
@@ -952,10 +954,10 @@ function advanceQuestion() {
 // ═══════════════════════════════════════
 
 function showSectionComplete() {
-  const sec = SECTIONS[state.sectionIdx];
-  const score = state.scores[state.sectionIdx];
+  const sec   = SECTIONS[state.sectionIdx];
+  const score = state.score;
   const total = Q_PER_SECTION;
-  const pct = score / total;
+  const pct   = score / total;
 
   document.getElementById('complete-emoji').textContent =
     pct >= 0.9 ? '🏆' : pct >= 0.7 ? '🌟' : pct >= 0.5 ? '😊' : '💪';
@@ -967,34 +969,18 @@ function showSectionComplete() {
 
   const msgs = {
     high: ['Amazing work! 🌟', 'Super star! ⭐', 'Incredible! 🏆'],
-    mid: ['Well done! 😊', 'Good effort! 👍', 'Nice job! 🎉'],
-    low: ['Keep practising! 💪', 'You\'re getting there! 🌱', 'Don\'t give up! 🤗'],
+    mid:  ['Well done! 😊', 'Good effort! 👍', 'Nice job! 🎉'],
+    low:  ["Keep practising! 💪", "You're getting there! 🌱", "Don't give up! 🤗"],
   };
   const mset = pct >= 0.8 ? msgs.high : pct >= 0.5 ? msgs.mid : msgs.low;
   document.getElementById('complete-msg').textContent =
-    mset[Math.floor(Math.random() * mset.length)] + (state.sectionIdx < 2 ? ' Ready for the next section?' : '');
-
-  const nextBtn = document.querySelector('#screen-section-complete .btn-next');
-  if (state.sectionIdx >= 2) {
-    nextBtn.textContent = 'See Results 🎊';
-    nextBtn.onclick = showResults;
-  } else {
-    nextBtn.textContent = 'Next Section →';
-    nextBtn.onclick = nextSection;
-  }
+    mset[Math.floor(Math.random() * mset.length)];
 
   showScreen('section-complete');
 }
 
-function nextSection() {
-  state.sectionIdx++;
-  state.qIdx = 0;
-  showScreen('test');
-  renderSection();
-}
-
 // ═══════════════════════════════════════
-//   FORCE END (timer)
+//   FORCE END (timer ran out)
 // ═══════════════════════════════════════
 
 function forceEndTest() {
@@ -1008,16 +994,13 @@ function forceEndTest() {
 function showResults(timedOut) {
   clearInterval(state.timerInterval);
 
-  const total = state.scores.reduce((a, b) => a + b, 0);
-  const maxTotal = Q_PER_SECTION * 3;
-  const pct = total / maxTotal;
+  const sec   = SECTIONS[state.sectionIdx];
+  const score = state.score;
+  const total = Q_PER_SECTION;
+  const pct   = score / total;
 
-  // Update answered for current (unfinished) section if timed out
-  document.getElementById('score-add').textContent = `${state.scores[0]} / ${Q_PER_SECTION}`;
-  document.getElementById('score-sub').textContent = `${state.scores[1]} / ${Q_PER_SECTION}`;
-  document.getElementById('score-mul').textContent = `${state.scores[2]} / ${Q_PER_SECTION}`;
-
-  document.getElementById('total-score-display').textContent = `${total} / ${maxTotal}`;
+  document.getElementById('results-title').textContent = sec.label + ' Results';
+  document.getElementById('total-score-display').textContent = `${score} / ${total}`;
 
   const stars = pct >= 0.9 ? '⭐⭐⭐' : pct >= 0.7 ? '⭐⭐' : pct >= 0.5 ? '⭐' : '';
   document.getElementById('star-rating').textContent = stars;
@@ -1026,22 +1009,38 @@ function showResults(timedOut) {
   document.getElementById('results-trophy').textContent = trophy;
 
   const msgs = [
-    [0.9, 'Wunderbar! You\'re a maths superstar! Keep shining! 🌟'],
-    [0.75, 'Great work! You\'re really good at maths! 🎉'],
-    [0.6, 'Well done! A little more practice and you\'ll be unstoppable! 💪'],
-    [0.4, 'Good try! Every practice makes you better! 🌱'],
-    [0, 'Don\'t worry — keep practising and you\'ll improve! 🤗'],
+    [0.9,  "Wunderbar! You're a maths superstar! Keep shining! 🌟"],
+    [0.75, "Great work! You're really good at maths! 🎉"],
+    [0.6,  "Well done! A little more practice and you'll be unstoppable! 💪"],
+    [0.4,  "Good try! Every practice makes you better! 🌱"],
+    [0,    "Don't worry — keep practising and you'll improve! 🤗"],
   ];
   const msg = msgs.find(([t]) => pct >= t)[1];
-  const prefix = timedOut ? '⏰ Time\'s up! ' : '';
+  const prefix = timedOut ? "⏰ Time's up! " : '';
   document.getElementById('result-message').textContent = prefix + msg;
+
+  // Single result row for the chosen section
+  const grid = document.getElementById('results-grid');
+  grid.innerHTML = `
+    <div class="result-row">
+      <span class="result-icon">${sec.icon}</span>
+      <div class="result-label">
+        <strong>${sec.label}</strong>
+        <span>${score} correct out of ${total} questions</span>
+      </div>
+      <span class="result-score ${sec.key}">${score} / ${total}</span>
+    </div>`;
 
   showScreen('results');
 }
 
 // ═══════════════════════════════════════
-//   RESTART
+//   RETRY / HOME
 // ═══════════════════════════════════════
+
+function retrySection() {
+  startTest(state.sectionIdx);
+}
 
 function restartTest() {
   showScreen('welcome');
